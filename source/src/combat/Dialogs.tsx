@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type FormEvent } from 'react'
 import type { Dispatch, Participant } from './model'
 import type { AddMode } from './Roster'
+import { IconButton } from './IconButton'
 
 export function Dialog({ mode, destinations, dispatch, dismiss }: {
   mode: AddMode | 'delay'; destinations: Participant[]; dispatch: Dispatch; dismiss: () => void
@@ -55,7 +56,8 @@ export function Dialog({ mode, destinations, dispatch, dismiss }: {
       </>}
       <div className="combat-dialog-actions">
         <button type="button" className="combat-button" onClick={dismiss}>Cancelar</button>
-        <button className="combat-button combat-button--primary">{delay ? 'Confirmar' : mode === 'sheet' ? title : 'Adicionar'}</button>
+        {delay ? <button className="combat-button combat-button--primary">Confirmar</button>
+          : <IconButton type="submit" icon="add" label={title} className="combat-button combat-button--primary" />}
       </div>
     </form>
   </dialog>

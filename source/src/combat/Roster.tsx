@@ -1,5 +1,7 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import type { Dispatch, Group, Participant } from './model'
+import { IconButton } from './IconButton'
+import { useListLimit } from './useListLimit'
 
 type EditProps = { person: Participant; dispatch: Dispatch }
 export type AddMode = Group | 'sheet'
@@ -73,9 +75,7 @@ function PlayerCard({ person, dispatch, remove }: EditProps & { remove: () => vo
           }} />
         {person.dead && <small className="combat-note">Morto</small>}
       </div></div>
-      <button className="combat-button combat-button--danger player-card-remove" aria-label={'Remover ' + person.name} onClick={remove}>
-        <span className="symbol symbol--trash" aria-hidden="true" />
-      </button>
+      <IconButton className="combat-button combat-button--danger player-card-remove" icon="remove" label={'Remover ' + person.name} onClick={remove} />
     </li>
     {(['hp', 'ca'] as const).map(stat => <li key={stat}><StatField person={person} dispatch={dispatch} stat={stat} icon /></li>)}
   </ul></li>
@@ -86,6 +86,7 @@ export function Roster({ mode, participants, dispatch, onAdd }: {
 }) {
   const button = useRef<HTMLButtonElement>(null)
   const sheet = mode === 'sheet'
+  const rosterList = useListLimit<HTMLUListElement>(3)
   const npc = mode === 'npcs'
   const title = npc ? 'Adicionar NPC' : sheet ? 'Adicionar jogador' : 'Adicionar personagem'
   const entries = participants.filter(p => p.group === (npc ? 'npcs' : 'players'))
@@ -96,14 +97,23 @@ export function Roster({ mode, participants, dispatch, onAdd }: {
   return <section className="combat-group" aria-label={sheet ? 'Lista de jogadores' : npc ? 'NPCs' : 'PJs'}>
     <div className={sheet ? 'players-toolbar' : 'combat-panel-heading'}>
       {!sheet && <h3>{npc ? 'NPCs' : 'PJs'}</h3>}
-      <button ref={button} className="combat-button" aria-label={title} onClick={() => onAdd(mode)}>{sheet ? title : 'Adicionar'}</button>
+      <div className="combat-secondary-controls">
+        <IconButton ref={button} icon="add" label={title} onClick={() => onAdd(mode)} />
+        {npc && <IconButton icon="clear" className="combat-button combat-button--danger"
+          disabled={!entries.length} label="Limpar lista de NPCs" onClick={() => {
+            if (window.confirm('Remover todos os NPCs da lista e da ordem de iniciativa?')) {
+              dispatch({ type: 'clearNpcs' })
+              button.current?.focus()
+            }
+          }} />}
+      </div>
     </div>
     {entries.length === 0 ? <p className="combat-empty">{npc ? 'Nenhum NPC cadastrado.' : 'Nenhum personagem cadastrado.'}</p> :
-      <ul className={'combat-list' + (sheet ? ' players-card-list' : '')} role="list">
+      <ul ref={sheet ? undefined : rosterList} className={'combat-list' + (sheet ? ' players-card-list' : '')} role="list">
         {entries.map(person => sheet
           ? <PlayerCard key={person.id} person={person} dispatch={dispatch} remove={() => remove(person.id)} />
           : <li key={person.id}><div>{person.name}{person.dead && <small className="combat-note">Morto</small>}</div>
-            <button className="combat-button combat-button--danger" aria-label={'Remover ' + person.name} onClick={() => remove(person.id)}>Remover</button>
+            <IconButton icon="remove" className="combat-button combat-button--danger" label={'Remover ' + person.name} onClick={() => remove(person.id)} />
             <div className="combat-stat-fields">{(['initiative', 'hp', 'ca'] as const).map(stat =>
               <StatField key={stat} person={person} dispatch={dispatch} stat={stat} />)}</div>
           </li>)}
