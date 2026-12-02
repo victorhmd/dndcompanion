@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { formatTime } from './model'
 
-export function Clock() {
-  const [elapsed, setElapsed] = useState(0)
-  const [start, setStart] = useState<number | null>(null)
-  const [now, setNow] = useState(0)
+export type ClockState = { elapsed: number; start: number | null }
+
+export function Clock({ state: { elapsed, start }, onChange }: {
+  state: ClockState; onChange: (next: ClockState) => void
+}) {
+  const [now, setNow] = useState(() => performance.now())
   const startButton = useRef<HTMLButtonElement>(null)
   const pauseButton = useRef<HTMLButtonElement>(null)
   const running = start !== null
   useEffect(() => {
     if (!running) return
-    pauseButton.current?.focus()
     const timer = window.setInterval(() => setNow(performance.now()), 200)
     return () => window.clearInterval(timer)
   }, [running])
@@ -21,17 +22,17 @@ export function Clock() {
       <div className="combat-secondary-controls combat-clock-controls" role="group" aria-label="Controles do cronômetro">
         <button ref={startButton} className="combat-button" disabled={running} onClick={() => {
           const timestamp = performance.now()
-          setStart(timestamp)
+          onChange({ elapsed, start: timestamp })
           setNow(timestamp)
+          requestAnimationFrame(() => pauseButton.current?.focus())
         }}>Iniciar</button>
         <button ref={pauseButton} className="combat-button" disabled={!running} onClick={() => {
           if (start === null) return
-          setElapsed(elapsed + performance.now() - start)
-          setStart(null)
+          onChange({ elapsed: elapsed + performance.now() - start, start: null })
           requestAnimationFrame(() => startButton.current?.focus())
         }}>Pausar</button>
         <button className="combat-button" disabled={running || !elapsed} onClick={() => {
-          setElapsed(0)
+          onChange({ elapsed: 0, start: null })
           startButton.current?.focus()
         }}>Zerar</button>
       </div>

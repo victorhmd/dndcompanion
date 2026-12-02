@@ -1,8 +1,9 @@
-import { Clock } from './Clock'
+import type { ReactNode } from 'react'
 import { OrderRow, Roster, type AddMode } from './Roster'
 import { formatTime, type Dispatch, type Encounter, type Participant } from './model'
 
-export function Combat({ state, ordered, dispatch, open }: {
+export function Combat({ state, ordered, dispatch, open, clock }: {
+  clock: ReactNode
   state: Encounter; ordered: Participant[]; dispatch: Dispatch; open: (mode: AddMode | 'delay') => void
 }) {
   const { participants, turn, round } = state
@@ -50,7 +51,7 @@ export function Combat({ state, ordered, dispatch, open }: {
       </div>
 
       <div className="combat-side">
-        <Clock />
+        {clock}
 
         <section className="combat-panel combat-participants" aria-labelledby="combat-participants-title">
           <h2 id="combat-participants-title">Participantes</h2>

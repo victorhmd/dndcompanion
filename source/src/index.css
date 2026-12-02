@@ -25,6 +25,7 @@ body {
 }
 
 main { width: min(100%, 35rem); }
+main[tabindex="-1"]:focus { outline: none; }
 
 .menu {
   display: grid;
@@ -163,7 +164,6 @@ a:focus-visible {
 }
 
 .page {
-  display: none;
   padding: clamp(1.5rem, 7vw, 4rem);
   border: 1px solid #a889655c;
   border-radius: 0.625rem;
@@ -171,9 +171,6 @@ a:focus-visible {
   box-shadow: 0 0.5rem 1.5rem #100c1680;
   text-align: center;
 }
-
-.page:is(:target, .is-active) { display: block; }
-main:has(.page:is(:target, .is-active)) .menu { display: none; }
 
 .page h1 {
   margin: 0 0 1.5rem;
@@ -369,11 +366,11 @@ main:has(.page:is(:target, .is-active)) .menu { display: none; }
   clip-path: polygon(0 50%, 100% 0, 100% 100%);
 }
 
-main:has(.page--combat.is-active) { width: min(100%, 70rem); }
-main:has(.page--players.is-active) { width: min(100%, 40rem); }
-body:has(.page--management.is-active) { align-items: start; }
-body:has(.page--combat.is-active) { --background-glow: var(--combat-wine); }
-body:has(.page--players.is-active) { --background-glow: var(--players-surface); }
+main:has(.page--combat) { width: min(100%, 70rem); }
+main:has(.page--players) { width: min(100%, 40rem); }
+body:has(.page--management) { align-items: start; }
+body:has(.page--combat) { --background-glow: var(--combat-wine); }
+body:has(.page--players) { --background-glow: var(--players-surface); }
 
 .page--management {
   --combat-text: #f6ecdc;
@@ -732,15 +729,15 @@ body:has(.page--players.is-active) { --background-glow: var(--players-surface); 
 .combat-dialog-actions { justify-content: end; }
 
 @media (max-width: 30rem) {
-  body:has(.page--management.is-active) { padding: 0.75rem; }
+  body:has(.page--management) { padding: 0.75rem; }
   .combat-controls > .combat-button { width: 100%; }
   .combat-order li { grid-template-columns: 1.875rem minmax(0, 1fr) repeat(3, 48px); gap: 0.3125rem; padding: 0.5rem; }
   .combat-order-identity { gap: 0.25rem; }
 }
 
 @media (prefers-color-scheme: light) {
-  body:has(.page--combat.is-active) { background: radial-gradient(ellipse at 50% 0, #fffafa, #f1e4e7); }
-  body:has(.page--players.is-active) { background: radial-gradient(ellipse at 50% 0, #fafdff, #e5eef8); }
+  body:has(.page--combat) { background: radial-gradient(ellipse at 50% 0, #fffafa, #f1e4e7); }
+  body:has(.page--players) { background: radial-gradient(ellipse at 50% 0, #fafdff, #e5eef8); }
   .page--management {
     color-scheme: light;
     --combat-text: #331e26;
