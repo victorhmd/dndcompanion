@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17131e">
+  <title>Companheiro de D&amp;D</title>
+  <style>
+    :root {
+      --combat-wine: #432a32;
+      --combat-coral: #efa496;
+      --players-surface: #2a3747;
+      --players-accent: #9dc6e6;
+      color-scheme: dark;
+      font-family: Georgia, 'Times New Roman', serif;
+      color: #f6ecdc;
+      background-color: #17131e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      --background-glow: #34273a;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+      background-image:
+        radial-gradient(ellipse at 50% 43%, var(--background-glow) 0%, transparent 68%),
+        repeating-linear-gradient(135deg, transparent 0 4px, #ffffff03 4px 5px);
+    }
+
+    main { width: min(100%, 35rem); }
+
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(0.625rem, 3vw, 1.125rem);
+    }
+
+    .tile {
+      --surface: #2b2532;
+      --accent: #e5bb7b;
+      position: relative;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 1.125rem;
+      min-height: clamp(8.5rem, 24vw, 11rem);
+      padding: 1rem 0.75rem;
+      border: 1px solid #a889655c;
+      border-radius: 0.625rem;
+      background: radial-gradient(ellipse at 50% 0%, var(--surface), #1e1925 95%);
+      box-shadow: 0 0.5rem 1.5rem #100c1680;
+      color: inherit;
+      text-align: center;
+      text-decoration: none;
+      font-size: clamp(1rem, 3.5vw, 1.375rem);
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+      transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .tile::after {
+      content: '';
+      position: absolute;
+      inset: 0.3125rem;
+      border: 1px solid #f1d4a11f;
+      border-radius: 0.375rem;
+      pointer-events: none;
+    }
+
+    .tile--sheet { --surface: var(--players-surface); --accent: var(--players-accent); }
+    .tile--combat { --surface: var(--combat-wine); --accent: var(--combat-coral); }
+    .tile--tasha { --surface: #25393a; --accent: #9fd2bd; }
+    .tile--settings { --surface: #363636; --accent: #c0c0c0; }
+
+    @media (hover: hover) {
+      .tile:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent);
+        box-shadow: 0 0.75rem 1.75rem #100c16aa;
+      }
+    }
+
+    a:focus-visible {
+      outline: 2px solid #f5d4a1;
+      outline-offset: 4px;
+    }
+
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 3rem;
+      height: 3rem;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      color: var(--accent);
+    }
+
+    .symbol { position: relative; display: block; }
+
+    .symbol--sheet {
+      width: 1.125rem;
+      height: 1.4375rem;
+      border: 1.5px solid currentColor;
+      border-radius: 0.125rem;
+    }
+
+    .symbol--sheet::before {
+      content: '';
+      position: absolute;
+      inset: 0.3125rem 0.1875rem auto;
+      height: 1px;
+      background: currentColor;
+      box-shadow: 0 0.25rem currentColor, 0 0.5rem currentColor;
+    }
+
+    .symbol--swords { width: 1.5rem; height: 1.5rem; }
+
+    .symbol--swords::before, .symbol--swords::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: calc(50% - 0.21875rem);
+      width: 0.4375rem;
+      height: 100%;
+      background: currentColor;
+      clip-path: polygon(50% 0, 75% 16%, 75% 65%, 100% 65%, 100% 76%, 62% 76%, 62% 100%, 38% 100%, 38% 76%, 0 76%, 0 65%, 25% 65%, 25% 16%);
+      transform: rotate(40deg);
+    }
+
+    .symbol--swords::after { transform: rotate(-40deg); }
+
+    .symbol--cauldron {
+      width: 1.4375rem;
+      height: 0.8125rem;
+      margin-top: 0.5rem;
+      border: 1.5px solid currentColor;
+      border-radius: 0.25rem 0.25rem 0.5625rem 0.5625rem;
+    }
+
+    .symbol--cauldron::before {
+      content: '';
+      position: absolute;
+      left: -0.1875rem;
+      right: -0.1875rem;
+      top: 0;
+      border-top: 1px solid currentColor;
+    }
+
+    .symbol--cauldron::after {
+      content: '';
+      position: absolute;
+      top: -0.4375rem;
+      left: 0.25rem;
+      width: 0.1875rem;
+      height: 0.1875rem;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0.375rem -0.1875rem currentColor, 0.6875rem 0.0625rem currentColor;
+    }
+
+    .symbol--gear {
+      width: 1.375rem;
+      height: 1.375rem;
+      background: radial-gradient(circle, transparent 24%, currentColor 27%);
+      clip-path: polygon(42% 0, 58% 0, 63% 15%, 73% 19%, 87% 12%, 98% 25%, 90% 38%, 93% 46%, 100% 48%, 100% 62%, 86% 67%, 80% 76%, 84% 89%, 70% 97%, 59% 87%, 47% 88%, 39% 100%, 24% 94%, 24% 80%, 16% 72%, 3% 72%, 0 57%, 11% 48%, 12% 37%, 4% 26%, 15% 14%, 29% 19%, 37% 14%);
+    }
+
+    .page {
+      display: none;
+      padding: clamp(1.5rem, 7vw, 4rem);
+      border: 1px solid #a889655c;
+      border-radius: 0.625rem;
+      background: #231c2b;
+      box-shadow: 0 0.5rem 1.5rem #100c1680;
+      text-align: center;
+    }
+
+    .page:is(:target, .is-active) { display: block; }
+    main:has(.page:is(:target, .is-active)) .menu { display: none; }
+
+    .page h1 {
+      margin: 0 0 1.5rem;
+      font-size: clamp(1.5rem, 6vw, 2.25rem);
+      font-weight: 400;
+      overflow-wrap: anywhere;
+    }
+
+    .page--construction {
+      --warning-color: #dbac65;
+      position: relative;
+      padding: clamp(1.75rem, 6vw, 3rem) clamp(1rem, 6vw, 3rem);
+      overflow: hidden;
+      background: radial-gradient(ellipse at center top, #382b34, #231c2b 65%);
+    }
+
+    .page--construction::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 0.375rem;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--warning-color) 0 0.625rem,
+        #302431 0.625rem 1.25rem
+      );
+    }
+
+    .construction-emblem {
+      --accent: var(--warning-color);
+      width: 3.75rem;
+      height: 3.75rem;
+      margin: 0 auto 1.125rem;
+      border-color: #dbac6570;
+      background: #dbac650c;
+    }
+
+    .symbol--warning {
+      width: 2.125rem;
+      height: 1.875rem;
+      background: currentColor;
+      clip-path: polygon(48% 2%, 52% 2%, 100% 94%, 97% 100%, 3% 100%, 0 94%);
+    }
+
+    .symbol--warning::before {
+      content: '';
+      position: absolute;
+      inset: 39% 0 auto;
+      width: 0.1875rem;
+      height: 0.8125rem;
+      margin-inline: auto;
+      border-radius: 0.0625rem;
+      background: linear-gradient(#302431 0 60%, transparent 60% 77%, #302431 77%);
+    }
+
+    .page--construction h1 { margin-bottom: 0.75rem; }
+
+    .construction-message, .feedback-message {
+      max-width: 34ch;
+      margin: 0 auto 1.5rem;
+      color: #dfcfc1;
+      font-size: clamp(1rem, 3.5vw, 1.125rem);
+      line-height: 1.55;
+    }
+
+    .page--feedback {
+      --feedback-border: #a57bd873;
+      --feedback-halo: #342545;
+      border-color: var(--feedback-border);
+      background: radial-gradient(ellipse at 50% 0, var(--feedback-halo), #231c2b 68%);
+    }
+
+    .page--error {
+      --feedback-border: #cb6f8873;
+      --feedback-halo: #482536;
+    }
+
+    .page--feedback h1 { margin-bottom: 0.75rem; }
+
+    .symbol--portal {
+      width: 3.5rem;
+      height: 4.625rem;
+      margin: 0 auto 1.5rem;
+      border: 1px solid #cfb4ef;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 45% 48%, #15101f 35%, #2a1c3b 59%, #8563af 94%);
+      box-shadow: inset 0 0 0.75rem #b586f49c, 0 0 1.375rem #9964db59;
+      transform: rotate(-20deg);
+    }
+
+    .symbol--portal::before {
+      content: '';
+      position: absolute;
+      inset: -0.3125rem -0.375rem;
+      border: 1px solid var(--feedback-border);
+      border-radius: 50%;
+    }
+
+    .symbol--ancient-eye {
+      display: grid;
+      place-items: center;
+      width: 4.875rem;
+      height: 4.625rem;
+      margin: 0 auto 1.5rem;
+      color: #f1a6b6;
+      filter: drop-shadow(0 0 0.625rem #f17f9b70);
+    }
+
+    .symbol--ancient-eye::before,
+    .symbol--ancient-eye::after {
+      content: '';
+      grid-area: 1 / 1;
+    }
+
+    .symbol--ancient-eye::before {
+      width: 3rem;
+      height: 3rem;
+      border: 1.5px solid currentColor;
+      border-radius: 75% 14%;
+      background: radial-gradient(circle, #5b263a, #291b29 70%);
+      transform: rotate(45deg);
+    }
+
+    .symbol--ancient-eye::after {
+      z-index: 1;
+      width: 1.375rem;
+      height: 1.375rem;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse 19% 46% at center, #241120 85%, transparent 100%),
+        radial-gradient(circle, #f4a5b5, #c65672 65%, #70253e);
+    }
+
+    .accident-counter {
+      display: grid;
+      gap: 0.375rem;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto 1.5rem;
+      padding: 0.75rem 1.25rem;
+      border: 1px solid #dbac6570;
+      border-radius: 0.375rem;
+      background: #1a151e;
+      color: #f5d4a1;
+      font-size: 0.9375rem;
+    }
+
+    .accident-count {
+      color: var(--warning-color);
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .back {
+      display: inline-grid;
+      place-items: center;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      padding: 0.5rem;
+      border: 1px solid #a88965;
+      border-radius: 0.375rem;
+      color: #f5d4a1;
+      text-decoration: none;
+    }
+
+    .back:hover { background: #f5d4a11a; }
+
+    .symbol--back {
+      width: 1.375rem;
+      height: 1.375rem;
+    }
+
+    .symbol--back::before {
+      content: '';
+      position: absolute;
+      inset: 27% 5% 9% 11%;
+      border: 0.125rem solid currentColor;
+      border-left: 0;
+      border-radius: 0 0.4375rem 0.4375rem 0;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 30% 100%, 30% 50%, 0 50%);
+    }
+
+    .symbol--back::after {
+      content: '';
+      position: absolute;
+      top: 0.0625rem;
+      left: 0.0625rem;
+      width: 0.5rem;
+      height: 0.75rem;
+      background: currentColor;
+      clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    }
+
+    main:has(.page--combat:target) { width: min(100%, 70rem); }
+    main:has(.page--players:target) { width: min(100%, 40rem); }
+    body:has(.page--management:target) { align-items: start; }
+    body:has(.page--combat:target) { --background-glow: var(--combat-wine); }
+    body:has(.page--players:target) { --background-glow: var(--players-surface); }
+
+    .page--management {
+      --combat-text: #f6ecdc;
+      --combat-muted: #d5bbc1;
+      --combat-panel: #2d2027;
+      --combat-inset: #22191f;
+      --combat-border: #805f67;
+      --combat-accent: var(--combat-coral);
+      --combat-on-accent: #321b23;
+      --combat-highlight: var(--combat-wine);
+      --combat-danger: #ffb8b5;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      color: var(--combat-text);
+      text-align: start;
+      font: 1rem/1.45 system-ui, sans-serif;
+    }
+
+    .page--players {
+      --combat-text: #e9f1fb;
+      --combat-muted: #b7c7db;
+      --combat-panel: #232b38;
+      --combat-inset: #1a222e;
+      --combat-border: #627389;
+      --combat-accent: var(--players-accent);
+      --combat-on-accent: #182938;
+      --combat-highlight: var(--players-surface);
+    }
+
+    .page--management[tabindex]:focus { outline: none; }
+    .page--management [hidden] { display: none !important; }
+
+    .combat-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 0 0 1.25rem;
+    }
+
+    .combat-header .back { flex: 0 0 auto; }
+    .page--management h1, .page--management h2, .page--management h3 {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    .page--management h1 { font-size: clamp(2rem, 5vw, 2.875rem); }
+    .page--management h2 { font-size: 1.25rem; }
+    .page--management h3 { font-size: 1.0625rem; }
+
+    .combat-layout, .combat-primary, .combat-side {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    @media (min-width: 52rem) {
+      .combat-layout {
+        grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+        align-items: start;
+      }
+
+      .combat-participants { grid-row: 1; }
+    }
+
+    .combat-panel, .combat-dialog {
+      min-width: 0;
+      padding: clamp(0.875rem, 2.5vw, 1.375rem);
+      border: 1px solid var(--combat-border);
+      border-radius: 0.625rem;
+      background: var(--combat-panel);
+    }
+
+    .combat-status { background: linear-gradient(145deg, var(--combat-highlight), var(--combat-panel) 65%); }
+
+    .combat-panel-heading, .combat-controls, .combat-secondary-controls, .combat-dialog-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .combat-panel-heading { justify-content: space-between; gap: 0.625rem; }
+    .combat-status dl, .combat-turns dl { margin: 0; }
+    .combat-status dt, .combat-turns dt, .combat-clock-note, .combat-empty, .combat-note { color: var(--combat-muted); }
+    .combat-status dt, .combat-turns dt, .combat-note { font-size: 0.875rem; }
+    .combat-status dd, .combat-turns dd { margin: 0; }
+
+    .combat-phase, .combat-current-label {
+      color: var(--combat-accent);
+      font-size: 0.875rem;
+      font-weight: 650;
+    }
+
+    .combat-metrics, .combat-turns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.625rem;
+      margin-top: 1rem;
+    }
+
+    .combat-metrics dl, .combat-turns dl {
+      padding: 0.75rem;
+      border: 1px solid var(--combat-border);
+      border-radius: 0.375rem;
+      background: var(--combat-inset);
+      overflow-wrap: anywhere;
+    }
+
+    .combat-metrics dd, .combat-clock {
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+    }
+
+    .combat-metrics dd { font-size: 1.375rem; }
+    .combat-turns dl:first-child { border-inline-start: 0.1875rem solid var(--combat-accent); }
+    .combat-turns dd { font-size: clamp(1rem, 3.3vw, 1.25rem); font-weight: 650; }
+    .combat-controls { align-items: stretch; }
+
+    .combat-button, .combat-field {
+      min-height: 2.75rem;
+      max-width: 100%;
+      padding: 0.4375rem 0.6875rem;
+      border: 1px solid var(--combat-border);
+      border-radius: 0.375rem;
+      background: var(--combat-inset);
+      color: var(--combat-text);
+      font: inherit;
+    }
+
+    .combat-button { font-size: 0.875rem; font-weight: 650; cursor: pointer; }
+    .combat-button:enabled:hover { border-color: var(--combat-accent); }
+    .combat-button:disabled { opacity: 0.65; cursor: default; }
+    .combat-button--primary { background: var(--combat-accent); color: var(--combat-on-accent); border-color: transparent; }
+    .combat-button--danger { color: var(--combat-danger); }
+    .page--management :is(a, button, input, select):focus-visible { outline: 2px solid var(--combat-accent); outline-offset: 3px; }
+    .combat-header .back { color: var(--combat-accent); border-color: var(--combat-border); }
+    .combat-header .back:hover { background: var(--combat-highlight); }
+
+    .combat-list { display: grid; gap: 0.5rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+    .combat-list > li {
+      display: grid;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+      padding: 0.625rem;
+      border: 1px solid var(--combat-border);
+      border-radius: 0.375rem;
+      background: var(--combat-inset);
+      overflow-wrap: anywhere;
+    }
+
+    .combat-order li { grid-template-columns: 2.75rem minmax(0, 1fr) repeat(3, minmax(48px, 3.375rem)); }
+    .combat-order li[aria-current="step"] { border-color: var(--combat-accent); background: var(--combat-highlight); }
+    .combat-order-identity { display: flex; align-items: baseline; gap: 0.375rem; }
+    .combat-order-position { flex: 0 0 auto; color: var(--combat-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+    .combat-order-name { min-width: 0; font-weight: 650; }
+
+    .combat-order-kind, .combat-order-stat { display: grid; min-width: 0; justify-items: center; gap: 0.125rem; }
+    .combat-order-stat {
+      --combat-stat-slot-height: 60px;
+      grid-template-rows: auto var(--combat-stat-slot-height);
+      align-items: center;
+    }
+    .combat-order-label { color: var(--combat-muted); font-size: 0.875rem; }
+    .combat-kind-icon { display: block; width: 24px; height: 24px; background: var(--combat-accent); }
+    .combat-order-kind[data-kind="players"] .combat-kind-icon {
+      clip-path: path("M12 2a4 4 0 1 1 0 8a4 4 0 0 1 0-8ZM4 21v-3c0-4 3-6 8-6s8 2 8 6v3Z");
+    }
+    .combat-order-kind[data-kind="npcs"] .combat-kind-icon {
+      clip-path: path(evenodd, "M3 2l5 4h8l5-4v8l2 4v3l-5 5H6l-5-5v-3l2-4ZM5 12l5 1-2 3-3-1ZM19 12l-5 1 2 3 3-1Z");
+    }
+
+    .combat-stat-icon {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 44px;
+    }
+
+    .combat-stat-icon::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--combat-accent);
+      clip-path: var(--combat-stat-outline);
+      pointer-events: none;
+    }
+
+    .combat-stat-icon--hp {
+      --combat-stat-outline: path(evenodd, "M24 41C13 33 3 26 3 16C3 9 8 4 15 4C19 4 22 6 24 9C26 6 29 4 33 4C40 4 45 9 45 16C45 26 35 33 24 41ZM24 38C34 31 43 25 43 16C43 10 39 6 33 6C29 6 26 8 24 12C22 8 19 6 15 6C9 6 5 10 5 16C5 25 14 31 24 38Z");
+      --combat-value-offset: -2px;
+    }
+
+    .combat-stat-icon--ca {
+      --combat-stat-outline: path(evenodd, "M24 3C29 7 35 8 42 9V22C42 31 35 39 24 43C13 39 6 31 6 22V9C13 8 19 7 24 3ZM24 6C19 9 14 10 8 11V22C8 30 14 37 24 40C34 37 40 30 40 22V11C34 10 29 9 24 6Z");
+    }
+
+    .combat-stat-icon--initiative {
+      --combat-stat-outline: path(evenodd, "M24 1L9 15V41H8Q6 41 6 43V45Q6 47 8 47H20V54H18V59H30V54H28V47H40Q42 47 42 45V43Q42 41 40 41H39V15ZM24 4L11 16V43H8V45H22V56H20V57H28V56H26V45H40V43H37V16Z");
+      --combat-value-offset: -4px;
+      --combat-value-width: 26px;
+      --combat-value-scale: 39px;
+      height: var(--combat-stat-slot-height);
+    }
+
+    .combat-stat-value {
+      position: relative;
+      max-width: var(--combat-value-width, 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: clamp(0.5rem, calc(var(--combat-value-scale, 3.5rem) / var(--combat-value-length, 1)), 0.875rem);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      transform: translateY(var(--combat-value-offset, 0));
+    }
+
+    .combat-stat-input {
+      appearance: textfield;
+      width: 100%;
+      height: 1.75rem;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      text-align: center;
+    }
+
+    .combat-stat-input::-webkit-inner-spin-button,
+    .combat-stat-input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+    .combat-stat-input::placeholder { color: var(--combat-muted); opacity: 1; }
+    .combat-stat-editor { cursor: text; }
+    .combat-stat-editor:is(:hover, :focus-within) .combat-order-label { color: var(--combat-accent); }
+    .combat-stat-editor:focus-within .combat-order-label { text-decoration: underline; text-underline-offset: 0.2em; }
+    .combat-stat-editor .combat-stat-input:focus-visible { outline: none; }
+    .combat-current-label, .combat-note { display: block; }
+    .combat-empty { margin: 0.75rem 0 0; }
+    .combat-group { margin-top: 0.875rem; padding-top: 0.875rem; border-top: 1px solid var(--combat-border); }
+    .combat-group li { grid-template-columns: minmax(0, 1fr) auto; }
+    .combat-group label { display: grid; gap: 0.25rem; color: var(--combat-muted); font-size: 0.875rem; }
+    .combat-stat-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+    .combat-group .combat-stat-fields { grid-column: 1 / -1; }
+    .page--players .combat-group { margin: 0; padding: 0; border: 0; }
+    .page--players .combat-stat-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .players-toolbar { display: flex; justify-content: flex-end; }
+    .players-card-list {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 15.5rem));
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .players-card-list > .player-card {
+      display: block;
+      min-height: 12.5rem;
+      padding: 1rem clamp(0.875rem, 4vw, 1.25rem);
+      border-radius: 2.5rem;
+    }
+
+    .player-card-details {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem 1.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .player-card-heading, .player-card-identity {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .player-card-heading { grid-column: 1 / -1; justify-content: space-between; }
+    .player-card-identity { flex: 1; min-width: 0; }
+    .player-card-identity .combat-order-kind { flex: 0 0 auto; }
+    .player-card-name {
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+    }
+
+    .player-card-name:not(:focus) { text-overflow: ellipsis; }
+    .player-card-name:focus { border-bottom-color: var(--combat-accent); }
+    .page--players .player-card-name:focus-visible { outline: none; }
+    .player-card-details > li:not(.player-card-heading) { justify-self: start; }
+    .player-card-details > .player-card-heading + li { justify-self: end; }
+    .combat-group .player-card-stat { min-width: 3.5rem; justify-items: center; }
+    .player-card-stat .combat-stat-icon { transform: scale(1.125); transform-origin: center top; }
+
+    .player-card-remove {
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      width: 3.5rem;
+      height: 3.5rem;
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+    }
+
+    .symbol--trash {
+      width: 1.125rem;
+      height: 1.25rem;
+      background: linear-gradient(currentColor, currentColor) center 0.0625rem / 0.375rem 0.125rem no-repeat;
+    }
+
+    .symbol--trash::before, .symbol--trash::after { content: ''; position: absolute; }
+    .symbol--trash::before {
+      inset: 0.3125rem 0.1875rem 0.0625rem;
+      border: 1.5px solid currentColor;
+      border-top: 0;
+      border-radius: 0 0 0.1875rem 0.1875rem;
+    }
+
+    .symbol--trash::after {
+      inset: 0.25rem 0 auto;
+      height: 1.5px;
+      border-radius: 1px;
+      background: currentColor;
+    }
+
+    .combat-field { box-sizing: border-box; width: 100%; min-width: 0; }
+    .combat-required-mark::before { content: '*'; margin-inline-start: 0.25em; color: var(--combat-danger); }
+    .combat-clock-note { margin: 0.125rem 0 0; }
+    .combat-clock-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    .combat-clock { font-size: 2.125rem; white-space: nowrap; }
+    .combat-clock-controls { justify-content: flex-end; }
+
+    .combat-dialog {
+      width: min(calc(100% - 2rem), 26rem);
+      max-height: calc(100% - 2rem);
+      color: var(--combat-text);
+    }
+
+    .combat-dialog::backdrop { background: #1e1118b8; }
+    .combat-dialog form, .combat-dialog label { display: grid; gap: 0.5rem; }
+    .combat-dialog form { gap: 1rem; }
+    .combat-dialog-actions { justify-content: end; }
+
+    @media (max-width: 30rem) {
+      body:has(.page--management:target) { padding: 0.75rem; }
+      .combat-controls > .combat-button { width: 100%; }
+      .combat-order li { grid-template-columns: 1.875rem minmax(0, 1fr) repeat(3, 48px); gap: 0.3125rem; padding: 0.5rem; }
+      .combat-order-identity { gap: 0.25rem; }
+    }
+
+    @media (prefers-color-scheme: light) {
+      body:has(.page--combat:target) { background: radial-gradient(ellipse at 50% 0, #fffafa, #f1e4e7); }
+      body:has(.page--players:target) { background: radial-gradient(ellipse at 50% 0, #fafdff, #e5eef8); }
+      .page--management {
+        color-scheme: light;
+        --combat-text: #331e26;
+        --combat-muted: #654851;
+        --combat-panel: #fffafa;
+        --combat-inset: #f8eef0;
+        --combat-border: #9d7680;
+        --combat-accent: #873f4d;
+        --combat-on-accent: #fffafa;
+        --combat-highlight: #f4dce0;
+        --combat-danger: #9c3143;
+      }
+
+      .page--players {
+        --combat-text: #202e3e;
+        --combat-muted: #475b70;
+        --combat-panel: #fafdff;
+        --combat-inset: #eef3f9;
+        --combat-border: #8296ae;
+        --combat-accent: #315e84;
+        --combat-on-accent: #ffffff;
+        --combat-highlight: #dcebf8;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tile { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="menu" id="inicio" aria-label="Menu principal" tabindex="-1">
+      <a class="tile tile--sheet" href="#ficha">
+        <span class="icon" aria-hidden="true"><span class="symbol symbol--sheet"></span></span>
+        Jogadores
+      </a>
+      <a class="tile tile--combat" href="#combate">
+        <span class="icon" aria-hidden="true"><span class="symbol symbol--swords"></span></span>
+        Combate
+      </a>
+      <a class="tile tile--tasha" href="#caldeirao-da-tasha">
+        <span class="icon" aria-hidden="true"><span class="symbol symbol--cauldron"></span></span>
+        Caldeirão da Tasha
+      </a>
+      <a class="tile tile--settings" href="#configuracao">
+        <span class="icon" aria-hidden="true"><span class="symbol symbol--gear"></span></span>
+        Configuração
+      </a>
+    </nav>
+
+    <section class="page page--management page--players" id="ficha" aria-labelledby="titulo-ficha" tabindex="-1">
+      <header class="combat-header">
+        <a class="back" href="#inicio" aria-label="Voltar ao início"><span class="symbol symbol--back" aria-hidden="true"></span></a>
+        <h1 id="titulo-ficha">Jogadores</h1>
+      </header>
+      <div class="combat-panel">
+        <section class="combat-group" aria-label="Lista de jogadores" data-group="players" data-without-initiative>
+          <div class="players-toolbar">
+            <button class="combat-button" data-add type="button" aria-label="Adicionar jogador">Adicionar jogador</button>
+          </div>
+          <p class="combat-empty" data-empty>Nenhum personagem cadastrado.</p>
+          <ul class="combat-list players-card-list" role="list" hidden></ul>
+        </section>
+      </div>
+    </section>
+    <section class="page page--management page--combat" id="combate" aria-labelledby="titulo-combate" tabindex="-1">
+      <header class="combat-header">
+        <a class="back" href="#inicio" aria-label="Voltar ao início"><span class="symbol symbol--back" aria-hidden="true"></span></a>
+        <h1 id="titulo-combate">Gerenciamento de Combate</h1>
+      </header>
+
+      <div class="combat-layout">
+        <div class="combat-primary">
+          <section class="combat-panel combat-status" aria-labelledby="combat-status-title">
+            <div class="combat-panel-heading">
+              <h2 id="combat-status-title">Estado do combate</h2>
+              <span class="combat-phase" id="combat-phase">Preparação</span>
+            </div>
+            <div class="combat-metrics">
+              <dl><dt>Rodada</dt><dd id="combat-round">—</dd></dl>
+              <dl><dt>Tempo no jogo</dt><dd id="combat-game-time">00:00</dd></dl>
+            </div>
+            <div class="combat-turns" aria-live="polite" aria-atomic="true">
+              <dl><dt>Turno atual</dt><dd id="combat-current">Aguardando início</dd></dl>
+              <dl><dt>Próximo turno</dt><dd id="combat-next">—</dd></dl>
+            </div>
+          </section>
+
+          <div class="combat-controls" role="group" aria-label="Controles de combate">
+            <button class="combat-button combat-button--primary" id="combat-action" type="button" disabled>Iniciar combate</button>
+            <div class="combat-secondary-controls" id="combat-secondary" hidden>
+              <button class="combat-button" id="combat-restart" type="button">Reiniciar</button>
+              <button class="combat-button" id="combat-delay" type="button">Adiar turno</button>
+              <button class="combat-button combat-button--danger" id="combat-death" type="button">Registrar morte</button>
+            </div>
+          </div>
+
+          <section class="combat-panel" aria-labelledby="combat-order-title">
+            <div class="combat-panel-heading">
+              <h2 id="combat-order-title">Ordem de iniciativa</h2>
+              <button class="combat-button" id="combat-update" type="button" disabled>Atualizar ordem</button>
+            </div>
+            <p class="combat-empty" id="combat-order-empty">Adicione participantes para montar a ordem de iniciativa.</p>
+            <ol class="combat-list combat-order" id="combat-order" role="list" hidden></ol>
+          </section>
+        </div>
+
+        <div class="combat-side">
+          <section class="combat-panel" aria-labelledby="combat-clock-title">
+            <h2 id="combat-clock-title">Cronômetro do turno</h2>
+            <p class="combat-clock-note">Tempo real</p>
+            <div class="combat-clock-row">
+              <span class="combat-clock" id="combat-clock">00:00</span>
+              <div class="combat-secondary-controls combat-clock-controls" role="group" aria-label="Controles do cronômetro">
+                <button class="combat-button" id="combat-clock-start" type="button">Iniciar</button>
+                <button class="combat-button" id="combat-clock-pause" type="button" disabled>Pausar</button>
+                <button class="combat-button" id="combat-clock-reset" type="button" disabled>Zerar</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="combat-panel combat-participants" aria-labelledby="combat-participants-title">
+            <h2 id="combat-participants-title">Participantes</h2>
+            <section class="combat-group" aria-labelledby="combat-players-title" data-group="players">
+              <div class="combat-panel-heading">
+                <h3 id="combat-players-title">PJs</h3>
+                <button class="combat-button" data-add type="button" aria-label="Adicionar personagem">Adicionar</button>
+              </div>
+              <p class="combat-empty" data-empty>Nenhum personagem cadastrado.</p>
+              <ul class="combat-list" role="list" hidden></ul>
+            </section>
+            <section class="combat-group" aria-labelledby="combat-npcs-title" data-group="npcs">
+              <div class="combat-panel-heading">
+                <h3 id="combat-npcs-title">NPCs</h3>
+                <button class="combat-button" data-add type="button" aria-label="Adicionar NPC">Adicionar</button>
+              </div>
+              <p class="combat-empty" data-empty>Nenhum NPC cadastrado.</p>
+              <ul class="combat-list" role="list" hidden></ul>
+            </section>
+          </section>
+        </div>
+      </div>
+
+      <dialog class="combat-dialog" id="combat-add-dialog" aria-labelledby="combat-add-title">
+        <form id="combat-add-form">
+          <h2 id="combat-add-title">Adicionar participante</h2>
+          <label>
+            <span>Nome<span class="combat-required-mark" aria-hidden="true"></span></span>
+            <input class="combat-field" name="name" type="text" required autofocus>
+          </label>
+          <div class="combat-stat-fields">
+            <label>
+              <span>Iniciativa<span class="combat-required-mark" aria-hidden="true"></span></span>
+              <input class="combat-field" name="initiative" type="number" step="any" required>
+            </label>
+            <label>HP <input class="combat-field" name="hp" type="number" step="1"></label>
+            <label>CA <input class="combat-field" name="ca" type="number" step="1"></label>
+          </div>
+          <div class="combat-dialog-actions">
+            <button class="combat-button" data-cancel type="button">Cancelar</button>
+            <button class="combat-button combat-button--primary" type="submit">Adicionar</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog class="combat-dialog" id="combat-delay-dialog" aria-labelledby="combat-delay-title">
+        <form id="combat-delay-form">
+          <h2 id="combat-delay-title">Adiar turno</h2>
+          <label>
+            <span>Agir depois de<span class="combat-required-mark" aria-hidden="true"></span></span>
+            <select class="combat-field" name="destination" required autofocus></select>
+          </label>
+          <div class="combat-dialog-actions">
+            <button class="combat-button" data-cancel type="button">Cancelar</button>
+            <button class="combat-button combat-button--primary" type="submit">Confirmar</button>
+          </div>
+        </form>
+      </dialog>
+
+      <template id="combat-order-row">
+        <li>
+          <div class="combat-order-kind" data-kind>
+            <span class="combat-kind-icon" aria-hidden="true"></span>
+            <span class="combat-order-label" data-kind-label></span>
+          </div>
+          <div class="combat-order-identity">
+            <span class="combat-order-position" data-position></span>
+            <div class="combat-order-name"><span data-name></span><span class="combat-current-label" data-current hidden>Turno atual</span></div>
+          </div>
+          <label class="combat-order-stat combat-stat-editor">
+            <span class="combat-order-label">HP</span>
+            <span class="combat-stat-icon combat-stat-icon--hp"><input class="combat-stat-value combat-stat-input" name="hp" type="number" step="1" placeholder="—"></span>
+          </label>
+          <label class="combat-order-stat combat-stat-editor">
+            <span class="combat-order-label">CA</span>
+            <span class="combat-stat-icon combat-stat-icon--ca"><input class="combat-stat-value combat-stat-input" name="ca" type="number" step="1" placeholder="—"></span>
+          </label>
+          <div class="combat-order-stat">
+            <abbr class="combat-order-label" title="Iniciativa">Inic.</abbr>
+            <span class="combat-stat-icon combat-stat-icon--initiative"><span class="combat-stat-value" data-stat="initiative"></span></span>
+          </div>
+        </li>
+      </template>
+      <template id="combat-player-card">
+        <li class="player-card">
+          <ul class="player-card-details" role="list">
+            <li class="player-card-heading">
+              <div class="player-card-identity">
+                <span class="combat-order-kind" data-kind="players" aria-hidden="true"><span class="combat-kind-icon"></span></span>
+                <div class="combat-order-name">
+                  <input class="player-card-name" type="text" data-name aria-label="Nome do jogador" required>
+                  <small class="combat-note" data-dead hidden>Morto</small>
+                </div>
+              </div>
+              <button class="combat-button combat-button--danger player-card-remove" type="button" aria-label="Remover jogador"><span class="symbol symbol--trash" aria-hidden="true"></span></button>
+            </li>
+            <li>
+              <label class="combat-stat-editor player-card-stat">
+                <span class="combat-order-label">HP</span>
+                <span class="combat-stat-icon combat-stat-icon--hp"><input class="combat-stat-value combat-stat-input" name="hp" type="number" step="1" placeholder="—"></span>
+              </label>
+            </li>
+            <li>
+              <label class="combat-stat-editor player-card-stat">
+                <span class="combat-order-label">CA</span>
+                <span class="combat-stat-icon combat-stat-icon--ca"><input class="combat-stat-value combat-stat-input" name="ca" type="number" step="1" placeholder="—"></span>
+              </label>
+            </li>
+          </ul>
+        </li>
+      </template>
+      <template id="combat-participant-row">
+        <li>
+          <div><span data-name></span><small class="combat-note" data-dead hidden>Morto</small></div>
+          <button class="combat-button combat-button--danger" type="button">Remover</button>
+          <div class="combat-stat-fields">
+            <label>
+              <span>Iniciativa<span class="combat-required-mark" aria-hidden="true"></span></span>
+              <input class="combat-field" name="initiative" type="number" step="any" required>
+            </label>
+            <label>HP<input class="combat-field" name="hp" type="number" step="1"></label>
+            <label>CA<input class="combat-field" name="ca" type="number" step="1"></label>
+          </div>
+        </li>
+      </template>
+    </section>
+    <section class="page page--construction" id="caldeirao-da-tasha" aria-labelledby="titulo-caldeirao" tabindex="-1">
+      <span class="icon construction-emblem" aria-hidden="true"><span class="symbol symbol--warning"></span></span>
+      <h1 id="titulo-caldeirao">Caldeirão da Tasha</h1>
+      <p class="construction-message">
+        <strong>Cuidado! Engenhoca instável!</strong><br>
+        Estamos estabilizando nossas últimas criações, por favor volte mais tarde.<br>
+        Atenciosamente, G.A.C
+      </p>
+      <p class="accident-counter"><strong class="accident-count">[N]</strong> <span>Dias sem acidentes</span></p>
+      <a class="back" href="#inicio" aria-label="Voltar ao início"><span class="symbol symbol--back" aria-hidden="true"></span></a>
+    </section>
+    <section class="page page--construction" id="configuracao" aria-labelledby="titulo-configuracao" tabindex="-1">
+      <span class="icon construction-emblem" aria-hidden="true"><span class="symbol symbol--warning"></span></span>
+      <h1 id="titulo-configuracao">Configuração</h1>
+      <p class="construction-message">
+        <strong>Cuidado! Engenhoca instável!</strong><br>
+        Estamos estabilizando nossas últimas criações, por favor volte mais tarde.<br>
+        Atenciosamente, G.A.C
+      </p>
+      <p class="accident-counter"><strong class="accident-count">[N]</strong> <span>Dias sem acidentes</span></p>
+      <a class="back" href="#inicio" aria-label="Voltar ao início"><span class="symbol symbol--back" aria-hidden="true"></span></a>
+    </section>
+    <section class="page page--feedback" id="pagina-nao-encontrada" aria-labelledby="titulo-pagina-nao-encontrada" tabindex="-1">
+      <span class="symbol symbol--portal" aria-hidden="true"></span>
+      <h1 id="titulo-pagina-nao-encontrada">Página não encontrada</h1>
+      <p class="feedback-message">Parece que você entrou em um portal instável e veio parar no grande vazio. Recomendo voltar antes que seja esquecido!</p>
+      <a class="back" href="#inicio" aria-label="Voltar ao início"><span class="symbol symbol--back" aria-hidden="true"></span></a>
+    </section>
+    <section class="page page--feedback page--error" id="erro" aria-labelledby="titulo-erro" tabindex="-1">
+      <span class="symbol symbol--ancient-eye" aria-hidden="true"></span>
+      <h1 id="titulo-erro">Erro</h1>
+      <p class="feedback-message">Essa não! Parece que sua ação despertou um mal antigo. Informe imediatamente um dos nossos Magos Carmesins!</p>
+      <a class="back" href="#inicio" aria-label="Voltar ao início"><span class="symbol symbol--back" aria-hidden="true"></span></a>
+    </section>
+  </main>
+  <script>
+    const notFoundPage = document.getElementById('pagina-nao-encontrada');
+
+    function updateNotFoundPage() {
+      const fragment = window.location.hash.slice(1);
+      let pageId = fragment;
+      try {
+        pageId = decodeURIComponent(fragment);
+      } catch {
+        // Malformed escapes are treated as literal characters.
+      }
+
+      const currentPage = document.getElementById(pageId);
+      const hasUnknownRoute = Boolean(fragment) && currentPage?.parentElement !== notFoundPage.parentElement;
+      notFoundPage.classList.toggle('is-active', hasUnknownRoute);
+      if (hasUnknownRoute) notFoundPage.focus();
+    }
+
+    window.addEventListener('hashchange', updateNotFoundPage);
+    updateNotFoundPage();
+  </script>
+  <script>
+    (() => {
+      const combat = document.getElementById('combate');
+      const element = name => document.getElementById(`combat-${name}`);
+      const participants = [];
+      let order = [];
+      let round = 0;
+      let turn = 0;
+      let participantId = 0;
+
+      const startOrAdvance = element('action');
+      const updateOrder = element('update');
+      const delayButton = element('delay');
+      const orderList = element('order');
+      const addDialog = element('add-dialog');
+      const addForm = element('add-form');
+      const addSubmit = addForm.querySelector('button[type="submit"]');
+      const nameField = addForm.elements.namedItem('name');
+      const initiativeField = addForm.elements.namedItem('initiative');
+      const hpField = addForm.elements.namedItem('hp');
+      const caField = addForm.elements.namedItem('ca');
+      const delayDialog = element('delay-dialog');
+      const delayForm = element('delay-form');
+      const destinationField = delayForm.elements.namedItem('destination');
+      const orderRow = element('order-row');
+      const participantRow = element('participant-row');
+      const playerCard = element('player-card');
+      const combatPlayers = combat.querySelector('[data-group="players"]');
+      const groups = [...combat.parentElement.querySelectorAll('.combat-group[data-group]')];
+      let addGroup = '';
+
+      function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        return [minutes, seconds % 60].map(value => String(value).padStart(2, '0')).join(':');
+      }
+
+      function numericFieldValue(field) {
+        return field.value === '' ? null : field.valueAsNumber;
+      }
+
+      function sizeOrderValue(display, text) {
+        display.style.setProperty('--combat-value-length', Math.max(1, text.length));
+        display.title = text.length > 4 ? text : '';
+      }
+
+      function setStatFieldValue(field, value) {
+        field.value = value ?? '';
+        if (field.matches('.combat-stat-input')) sizeOrderValue(field, field.value);
+      }
+
+      function labelStatField(field, participant) {
+        field.setAttribute('aria-label', `${field.closest('label').textContent.trim()} de ${participant.name}`);
+      }
+
+      function bindStatField(field, participant) {
+        const stat = field.name;
+        const hasStatIcon = field.matches('.combat-stat-input');
+        labelStatField(field, participant);
+        setStatFieldValue(field, participant[stat]);
+        field.addEventListener('input', () => {
+          if (!field.validity.valid) return;
+          const value = numericFieldValue(field);
+          participant[stat] = value;
+          if (stat === 'initiative') {
+            renderOrder();
+            return;
+          }
+
+          if (hasStatIcon) sizeOrderValue(field, field.value);
+          const matchingFields = combat.parentElement.querySelectorAll(`[data-participant-id="${participant.id}"] input[name="${stat}"]`);
+          for (const otherField of matchingFields) {
+            if (otherField !== field) setStatFieldValue(otherField, value);
+          }
+        });
+        field.addEventListener('change', () => setStatFieldValue(field, participant[stat]));
+      }
+
+      function bindPlayerName(field, participant) {
+        field.value = participant.name;
+        field.title = participant.name;
+        field.addEventListener('blur', () => {
+          const name = field.value.trim();
+          if (!name || name === participant.name) {
+            field.value = participant.name;
+            return;
+          }
+
+          participant.name = name;
+          field.value = name;
+          field.title = name;
+          const card = field.closest('.player-card');
+          for (const stat of card.querySelectorAll('input[type="number"]')) labelStatField(stat, participant);
+          card.querySelector('.player-card-remove').setAttribute('aria-label', `Remover ${name}`);
+          renderParticipants([combatPlayers]);
+          renderTurns();
+        });
+        field.addEventListener('keydown', event => {
+          if (event.isComposing || !['Enter', 'Escape'].includes(event.key)) return;
+          event.preventDefault();
+          if (event.key === 'Escape') field.value = participant.name;
+          field.blur();
+        });
+      }
+
+      function isRunning() {
+        return round > 0 && order.length > 0;
+      }
+
+      function sortInitiative() {
+        order = [...participants].sort((a, b) => b.initiative - a.initiative);
+      }
+
+      function renderTurns() {
+        const running = isRunning();
+        const current = running ? order[turn] : null;
+        const next = running ? (order[turn + 1] ?? order[0]) : null;
+        const phase = running ? 'Em combate' : round ? 'Encerrado' : 'Preparação';
+        element('phase').textContent = phase;
+        element('round').textContent = round || '—';
+        element('game-time').textContent = formatTime(Math.max(0, round - 1) * 6);
+        element('current').textContent = current?.name ?? (round ? 'Combate encerrado' : 'Aguardando início');
+        element('next').textContent = next?.name ?? '—';
+        startOrAdvance.textContent = running ? 'Avançar turno' : round ? 'Reiniciar combate' : 'Iniciar combate';
+        startOrAdvance.disabled = !participants.length;
+        element('secondary').hidden = !running;
+        delayButton.disabled = turn === order.length - 1;
+        updateOrder.hidden = round > 0;
+        updateOrder.disabled = !participants.length;
+        renderOrder();
+      }
+
+      function renderOrder() {
+        const running = isRunning();
+        orderList.hidden = !order.length;
+        const empty = element('order-empty');
+        empty.hidden = !!order.length;
+        empty.textContent = round ? 'Nenhum participante na ordem ativa.' : 'Adicione participantes para montar a ordem de iniciativa.';
+        orderList.replaceChildren(...order.map((participant, index) => {
+          const row = orderRow.content.firstElementChild.cloneNode(true);
+          row.dataset.participantId = participant.id;
+          const active = running && index === turn;
+          const kind = row.querySelector('[data-kind]');
+          const isPlayer = participant.group === 'players';
+          kind.dataset.kind = participant.group;
+          kind.title = isPlayer ? 'Personagem do jogador' : 'NPC';
+          kind.querySelector('[data-kind-label]').textContent = isPlayer ? 'PJ' : 'NPC';
+          row.querySelector('[data-position]').textContent = `${index + 1}.`;
+          row.querySelector('[data-name]').textContent = participant.name;
+          const initiative = row.querySelector('[data-stat="initiative"]');
+          initiative.textContent = participant.initiative;
+          sizeOrderValue(initiative, initiative.textContent);
+          for (const field of row.querySelectorAll('.combat-stat-input')) bindStatField(field, participant);
+          row.querySelector('[data-current]').hidden = !active;
+          if (active) row.setAttribute('aria-current', 'step');
+          return row;
+        }));
+      }
+
+      function removeFromOrder(participant) {
+        const index = order.indexOf(participant);
+        if (index < 0) return;
+
+        order.splice(index, 1);
+        if (!order.length) {
+          turn = 0;
+        } else if (index < turn) {
+          turn--;
+        } else if (turn === order.length) {
+          turn = 0;
+          round++;
+        }
+      }
+
+      function renderParticipants(groupsToRender = groups) {
+        for (const group of groupsToRender) {
+          const entries = participants.filter(participant => participant.group === group.dataset.group);
+          const list = group.querySelector('ul');
+          const template = group.hasAttribute('data-without-initiative') ? playerCard : participantRow;
+          list.hidden = !entries.length;
+          group.querySelector('[data-empty]').hidden = !!entries.length;
+
+          list.replaceChildren(...entries.map(participant => {
+            const row = template.content.firstElementChild.cloneNode(true);
+            row.dataset.participantId = participant.id;
+            const nameField = row.querySelector('[data-name]');
+            if (template === playerCard) bindPlayerName(nameField, participant);
+            else nameField.textContent = participant.name;
+            row.querySelector('[data-dead]').hidden = !participant.dead;
+            for (const field of row.querySelectorAll('input[type="number"]')) bindStatField(field, participant);
+
+            const remove = row.querySelector('button');
+            remove.setAttribute('aria-label', `Remover ${participant.name}`);
+            remove.addEventListener('click', () => {
+              participants.splice(participants.indexOf(participant), 1);
+              removeFromOrder(participant);
+              renderParticipants();
+              renderTurns();
+              group.querySelector('[data-add]').focus();
+            });
+            return row;
+          }));
+        }
+      }
+
+      for (const group of groups) {
+        const addButton = group.querySelector('[data-add]');
+        addButton.addEventListener('click', () => {
+          addGroup = group.dataset.group;
+          addForm.reset();
+          nameField.setCustomValidity('');
+          initiativeField.disabled = group.hasAttribute('data-without-initiative');
+          initiativeField.closest('label').hidden = initiativeField.disabled;
+          element('add-title').textContent = addButton.getAttribute('aria-label');
+          addSubmit.textContent = addButton.textContent.trim();
+          const page = group.closest('.page');
+          if (addDialog.parentElement !== page) page.append(addDialog);
+          addDialog.showModal();
+        });
+      }
+
+      nameField.addEventListener('input', () => nameField.setCustomValidity(''));
+      addForm.addEventListener('submit', event => {
+        event.preventDefault();
+        const name = nameField.value.trim();
+        if (!name) {
+          nameField.setCustomValidity('Informe o nome do participante.');
+          nameField.reportValidity();
+          return;
+        }
+
+        const participant = {
+          id: ++participantId,
+          name,
+          initiative: initiativeField.disabled ? 1 : initiativeField.valueAsNumber,
+          hp: numericFieldValue(hpField),
+          ca: numericFieldValue(caField),
+          group: addGroup,
+          dead: false,
+        };
+        participants.push(participant);
+        if (isRunning()) order.push(participant);
+        if (!round) sortInitiative();
+        addDialog.close();
+        renderParticipants();
+        renderTurns();
+      });
+
+      for (const dialog of [addDialog, delayDialog]) {
+        dialog.querySelector('[data-cancel]').addEventListener('click', () => dialog.close());
+      }
+
+      window.addEventListener('hashchange', () => {
+        if (addDialog.open && !addDialog.parentElement.matches(':target')) addDialog.close();
+        if (delayDialog.open && !combat.matches(':target')) delayDialog.close();
+      });
+
+      function startCombat() {
+        for (const participant of participants) participant.dead = false;
+        sortInitiative();
+        round = 1;
+        turn = 0;
+        renderParticipants();
+        renderTurns();
+      }
+
+      startOrAdvance.addEventListener('click', () => {
+        if (!isRunning()) {
+          startCombat();
+          return;
+        }
+
+        turn++;
+        if (turn === order.length) {
+          turn = 0;
+          round++;
+        }
+        renderTurns();
+      });
+
+      element('restart').addEventListener('click', startCombat);
+      updateOrder.addEventListener('click', () => {
+        sortInitiative();
+        renderTurns();
+      });
+
+      element('death').addEventListener('click', () => {
+        const current = order[turn];
+        current.dead = true;
+        removeFromOrder(current);
+        renderParticipants();
+        renderTurns();
+        if (!isRunning()) startOrAdvance.focus();
+      });
+
+      delayButton.addEventListener('click', () => {
+        destinationField.replaceChildren(...order.slice(turn + 1).map(participant => new Option(participant.name, participant.id)));
+        delayDialog.showModal();
+      });
+
+      delayForm.addEventListener('submit', event => {
+        event.preventDefault();
+        const destination = order.findIndex(participant => participant.id === Number(destinationField.value));
+        if (destination <= turn) return;
+
+        const [current] = order.splice(turn, 1);
+        order.splice(destination, 0, current);
+        delayDialog.close();
+        renderTurns();
+      });
+
+      const clock = element('clock');
+      const clockStart = element('clock-start');
+      const clockPause = element('clock-pause');
+      const clockReset = element('clock-reset');
+      let elapsed = 0;
+      let startedAt = null;
+      let clockInterval;
+
+      function renderClock() {
+        const running = startedAt !== null;
+        const elapsedNow = running ? elapsed + performance.now() - startedAt : elapsed;
+        clock.textContent = formatTime(Math.floor(elapsedNow / 1000));
+        clockStart.disabled = running;
+        clockPause.disabled = !running;
+        clockReset.disabled = running || !elapsed;
+      }
+
+      clockStart.addEventListener('click', () => {
+        startedAt = performance.now();
+        clockInterval = window.setInterval(renderClock, 200);
+        renderClock();
+        clockPause.focus();
+      });
+
+      clockPause.addEventListener('click', () => {
+        elapsed += performance.now() - startedAt;
+        startedAt = null;
+        window.clearInterval(clockInterval);
+        renderClock();
+        clockStart.focus();
+      });
+
+      clockReset.addEventListener('click', () => {
+        elapsed = 0;
+        renderClock();
+        clockStart.focus();
+      });
+    })();
+  </script>
+</body>
+</html>
