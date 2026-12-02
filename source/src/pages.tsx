@@ -9,7 +9,7 @@ import { Roster, type AddMode } from './combat/Roster'
 const menu = [
   { id: 'ficha', label: 'Jogadores', tile: 'sheet', icon: 'sheet' },
   { id: 'combate', label: 'Combate', tile: 'combat', icon: 'swords' },
-  { id: 'caldeirao-da-tasha', label: 'Caldeirão da Tasha', tile: 'tasha', icon: 'cauldron' },
+  { id: 'biblioteca-de-orion', label: 'Biblioteca de Órion', tile: 'library', icon: 'books' },
   { id: 'configuracao', label: 'Configuração', tile: 'settings', icon: 'gear' },
 ]
 
@@ -19,6 +19,7 @@ export function Home() {
     // Os favoritos do protótipo usavam fragmentos como /#ficha.
     let id = hash.slice(1)
     try { id = decodeURIComponent(id) } catch { /* Fragmento inválido cai na rota 404. */ }
+    if (id === 'caldeirao-da-tasha') id = 'biblioteca-de-orion'
     const known = menu.some(item => item.id === id) || id === 'erro'
     return <Navigate replace to={id === 'inicio' ? '/' : known ? '/' + id : '/pagina-nao-encontrada'} />
   }

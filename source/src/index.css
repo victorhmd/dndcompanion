@@ -67,7 +67,7 @@ main[tabindex="-1"]:focus { outline: none; }
 
 .tile--sheet { --surface: var(--players-surface); --accent: var(--players-accent); }
 .tile--combat { --surface: var(--combat-wine); --accent: var(--combat-coral); }
-.tile--tasha { --surface: #25393a; --accent: #9fd2bd; }
+.tile--library { --surface: #25393a; --accent: #9fd2bd; }
 .tile--settings { --surface: #363636; --accent: #c0c0c0; }
 
 @media (hover: hover) {
@@ -127,33 +127,29 @@ a:focus-visible {
 
 .symbol--swords::after { transform: rotate(-40deg); }
 
-.symbol--cauldron {
+.symbol--books, .symbol--books::before, .symbol--books::after {
   width: 1.4375rem;
-  height: 0.8125rem;
-  margin-top: 0.5rem;
+  height: 0.375rem;
   border: 1.5px solid currentColor;
-  border-radius: 0.25rem 0.25rem 0.5625rem 0.5625rem;
+  border-inline-start-width: 0.25rem;
+  border-radius: 0.15rem 0.06rem 0.06rem 0.15rem;
 }
 
-.symbol--cauldron::before {
+.symbol--books::before, .symbol--books::after {
   content: '';
   position: absolute;
-  left: -0.1875rem;
-  right: -0.1875rem;
-  top: 0;
-  border-top: 1px solid currentColor;
 }
 
-.symbol--cauldron::after {
-  content: '';
-  position: absolute;
-  top: -0.4375rem;
-  left: 0.25rem;
-  width: 0.1875rem;
-  height: 0.1875rem;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0.375rem -0.1875rem currentColor, 0.6875rem 0.0625rem currentColor;
+.symbol--books::before {
+  bottom: calc(100% + 2px);
+  left: -0.1rem;
+  width: 1.2rem;
+  transform: rotate(-9deg);
+}
+.symbol--books::after {
+  top: calc(100% + 2px);
+  left: -0.38rem;
+  width: 1.6rem;
 }
 
 .symbol--gear {
