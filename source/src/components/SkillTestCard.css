@@ -1,0 +1,147 @@
+.skill-card {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid #374151;
+  border-radius: 1rem;
+  background: #1f2937;
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 20%);
+}
+
+.skill-card__heading,
+.skill-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.skill-card__kicker {
+  margin: 0 0 0.35rem;
+  color: #94a3b8;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.skill-card h2 {
+  margin: 0;
+  color: #f9fafb;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+}
+
+.status-badge {
+  flex-shrink: 0;
+  padding: 0.4rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.status-badge--waiting {
+  color: #fde68a;
+  background: #78350f;
+}
+
+.status-badge--active {
+  color: #bbf7d0;
+  background: #14532d;
+}
+
+.status-badge--finished {
+  color: #cbd5e1;
+  background: #334155;
+}
+
+.skill-card__summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin: 2rem 0 1.5rem;
+}
+
+.skill-card__summary div {
+  padding: 0.9rem;
+  border-radius: 0.65rem;
+  background: #111827;
+}
+
+.skill-card__summary dt {
+  color: #94a3b8;
+  font-size: 0.8rem;
+}
+
+.skill-card__summary dd {
+  margin: 0.25rem 0 0;
+  color: #f9fafb;
+  font-weight: 700;
+}
+
+.skill-card__field {
+  display: grid;
+  gap: 0.5rem;
+  color: #e5e7eb;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.skill-card select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #4b5563;
+  border-radius: 0.5rem;
+  color: #f9fafb;
+  background: #111827;
+}
+
+.skill-card__actions {
+  justify-content: flex-start;
+  margin-top: 1.25rem;
+}
+
+.skill-card button {
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  color: #111827;
+  background: #fbbf24;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.skill-card button:hover {
+  background: #fcd34d;
+}
+
+.skill-card .button-secondary {
+  border-color: #4b5563;
+  color: #e5e7eb;
+  background: transparent;
+}
+
+.skill-card .button-secondary:hover {
+  background: #374151;
+}
+
+.skill-card__feedback {
+  min-height: 1.5rem;
+  margin: 1.25rem 0 0;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 520px) {
+  .skill-card__heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .skill-card__summary {
+    grid-template-columns: 1fr;
+  }
+
+  .skill-card__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
