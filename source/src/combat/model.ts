@@ -15,7 +15,7 @@ type Action =
   | { type: 'edit'; id: number; changes: Changes }
   | { type: 'remove'; id: number }
   | { type: 'delay'; after: number }
-  | { type: 'start' | 'advance' | 'sort' | 'death' }
+  | { type: 'start' | 'advance' | 'sort' | 'death' | 'clearNpcs' | 'newCombat' | 'end' }
 export type Dispatch = (action: Action) => void
 export type Encounter = {
   participants: Participant[]
@@ -47,9 +47,15 @@ export function encounterReducer(state: Encounter, action: Action): Encounter {
       return { ...state, participants: participants.map(p => p.id === action.id ? { ...p, ...action.changes } : p) }
     case 'sort':
       return round ? state : { ...state, order: initiativeOrder(participants) }
+    case 'newCombat': {
+      const players = participants.filter(p => p.group === 'players')
+      return encounterReducer({ ...initialEncounter, participants: players, nextId: state.nextId }, { type: 'start' })
+    }
     case 'start':
       if (!participants.length) return state
       return { ...state, participants: participants.map(p => ({ ...p, dead: false })), order: initiativeOrder(participants), turn: 0, round: 1 }
+    case 'end':
+      return round ? { ...state, order: [], turn: 0 } : state
     case 'advance': {
       if (!round || !order.length) return state
       const next = (turn + 1) % order.length
@@ -62,6 +68,18 @@ export function encounterReducer(state: Encounter, action: Action): Encounter {
       const [current] = reordered.splice(turn, 1)
       reordered.splice(destination, 0, current)
       return { ...state, order: reordered }
+    }
+    case 'clearNpcs': {
+      const players = participants.filter(p => p.group === 'players')
+      const playerIds = new Set(players.map(p => p.id))
+      const remaining = order.filter(id => playerIds.has(id))
+      const nextPlayer = order.slice(turn).find(id => playerIds.has(id))
+      const wrapped = nextPlayer === undefined && remaining.length > 0 && round > 0
+      return {
+        ...state, participants: players, order: remaining,
+        turn: nextPlayer === undefined ? 0 : remaining.indexOf(nextPlayer),
+        round: wrapped ? round + 1 : round,
+      }
     }
     case 'death':
     case 'remove': {

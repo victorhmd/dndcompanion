@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useOutletContext } from 'react-router'
 import type { SessionContext } from './App'
 import { Clock } from './combat/Clock'
+import { IconButton } from './combat/IconButton'
 import { Combat } from './combat/Combat'
 import { Dialog } from './combat/Dialogs'
 import { Roster, type AddMode } from './combat/Roster'
@@ -9,7 +10,7 @@ import { Roster, type AddMode } from './combat/Roster'
 const menu = [
   { id: 'ficha', label: 'Jogadores', tile: 'sheet', icon: 'sheet' },
   { id: 'combate', label: 'Combate', tile: 'combat', icon: 'swords' },
-  { id: 'caldeirao-da-tasha', label: 'Caldeirão da Tasha', tile: 'tasha', icon: 'cauldron' },
+  { id: 'biblioteca-de-orion', label: 'Biblioteca de Órion', tile: 'library', icon: 'books' },
   { id: 'configuracao', label: 'Configuração', tile: 'settings', icon: 'gear' },
 ]
 
@@ -19,6 +20,7 @@ export function Home() {
     // Os favoritos do protótipo usavam fragmentos como /#ficha.
     let id = hash.slice(1)
     try { id = decodeURIComponent(id) } catch { /* Fragmento inválido cai na rota 404. */ }
+    if (id === 'caldeirao-da-tasha') id = 'biblioteca-de-orion'
     const known = menu.some(item => item.id === id) || id === 'erro'
     return <Navigate replace to={id === 'inicio' ? '/' : known ? '/' + id : '/pagina-nao-encontrada'} />
   }
@@ -34,8 +36,8 @@ function Back() {
   return <Link className="back" to="/" aria-label="Voltar ao início"><span className="symbol symbol--back" aria-hidden="true" /></Link>
 }
 
-function Header({ title }: { title: string }) {
-  return <header className="combat-header"><Back /><h1>{title}</h1></header>
+function Header({ title, children }: { title: string; children?: ReactNode }) {
+  return <header className="combat-header"><Back /><h1>{title}</h1>{children}</header>
 }
 
 export function PlayersPage() {
@@ -49,12 +51,15 @@ export function PlayersPage() {
 }
 
 export function CombatPage() {
-  const { state, dispatch, clock, setClock } = useOutletContext<SessionContext>()
+  const { state, dispatch, clock, setClock, undo, canUndo } = useOutletContext<SessionContext>()
   const [modal, setModal] = useState<AddMode | 'delay' | null>(null)
   const byId = new Map(state.participants.map(person => [person.id, person]))
   const ordered = state.order.map(id => byId.get(id)!)
   return <div className="page page--management page--combat">
-    <Header title="Gerenciamento de Combate" />
+    <Header title="Gerenciamento de Combate">
+      <IconButton icon="clear" label="Limpar tela e começar novo combate" onClick={() => dispatch({ type: 'newCombat' })} />
+    </Header>
+    <IconButton icon="undo" label="Desfazer última ação" className="combat-button combat-undo" disabled={!canUndo} onClick={undo} />
     <Combat state={state} ordered={ordered} dispatch={dispatch} open={setModal} clock={<Clock state={clock} onChange={setClock} />} />
     {modal && <Dialog mode={modal} destinations={ordered.slice(state.turn + 1)} dispatch={dispatch} dismiss={() => setModal(null)} />}
   </div>
