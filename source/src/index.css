@@ -749,7 +749,31 @@ body:has(.page--players) { --background-glow: var(--players-surface); }
 .combat-dialog::backdrop { background: #1e1118b8; }
 .combat-dialog form, .combat-dialog label { display: grid; gap: 0.5rem; }
 .combat-dialog form { gap: 1rem; }
+.combat-dialog--confirm {
+  color: #f6ecdc;
+  background: #363636;
+  border-color: #777777;
+}
+.combat-confirm { display: grid; gap: 1rem; }
+.combat-confirm p { margin: 0; color: #d0d0d0; }
+.combat-confirm .confirm-button { color: #f6ecdc; border-color: #a0a0a0; background: #292929; }
+.combat-confirm .confirm-button:enabled:hover { background: #1e1e1e; border-color: #a0a0a0; }
+.combat-confirm .confirm-button--solid { color: #202020; background: #f6ecdc; border-color: #f6ecdc; }
+.combat-confirm .confirm-button--solid:enabled:hover { background: #f6ecdc; border-color: #f6ecdc; filter: brightness(1.1); }
+.page--management .combat-confirm .confirm-button:focus-visible { outline-color: #f6ecdc; }
 .combat-dialog-actions { justify-content: end; }
+.delay-list { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.delay-list li { display: flex; align-items: center; gap: 0.625rem; min-height: 3rem; padding: 0.5rem 0.75rem; border: 1px solid var(--combat-border); border-radius: 0.375rem; background: var(--combat-inset); overflow-wrap: anywhere; }
+.delay-list .delay-current { border-color: var(--combat-accent); background: var(--combat-highlight); }
+.delay-current--dragging { opacity: 0.7; }
+.delay-list .delay-target { border-color: var(--combat-accent); }
+.delay-current > span { flex: 1; min-width: 0; }
+.delay-current small { display: block; color: var(--combat-accent); }
+.delay-handle { touch-action: none; cursor: grab; color: var(--combat-accent); background: transparent; border: 0; font-size: 1.75rem; padding: 0.25rem; }
+.delay-handle:active { cursor: grabbing; }
+.delay-move { display: flex; gap: 0.25rem; }
+.delay-move .combat-button { min-width: 2.75rem; }
+.combat-dialog .combat-note { margin: 0; }
 
 @media (max-width: 30rem) {
   body:has(.page--management) { padding: 0.75rem; }

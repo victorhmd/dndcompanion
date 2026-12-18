@@ -4,7 +4,7 @@ import type { SessionContext } from './App'
 import { Clock } from './combat/Clock'
 import { IconButton } from './combat/IconButton'
 import { Combat } from './combat/Combat'
-import { Dialog } from './combat/Dialogs'
+import { ConfirmDialog, Dialog } from './combat/Dialogs'
 import { Roster, type AddMode } from './combat/Roster'
 
 const menu = [
@@ -52,16 +52,20 @@ export function PlayersPage() {
 
 export function CombatPage() {
   const { state, dispatch, clock, setClock, undo, canUndo } = useOutletContext<SessionContext>()
-  const [modal, setModal] = useState<AddMode | 'delay' | null>(null)
+  const [modal, setModal] = useState<AddMode | 'delay' | 'newCombat' | null>(null)
   const byId = new Map(state.participants.map(person => [person.id, person]))
   const ordered = state.order.map(id => byId.get(id)!)
   return <div className="page page--management page--combat">
     <Header title="Gerenciamento de Combate">
-      <IconButton icon="clear" label="Limpar tela e começar novo combate" onClick={() => dispatch({ type: 'newCombat' })} />
+      <IconButton icon="clear" label="Limpar tela e começar novo combate" onClick={() => setModal('newCombat')} />
     </Header>
     <IconButton icon="undo" label="Desfazer última ação" className="combat-button combat-undo" disabled={!canUndo} onClick={undo} />
     <Combat state={state} ordered={ordered} dispatch={dispatch} open={setModal} clock={<Clock state={clock} onChange={setClock} />} />
-    {modal && <Dialog mode={modal} destinations={ordered.slice(state.turn + 1)} dispatch={dispatch} dismiss={() => setModal(null)} />}
+    {modal === 'newCombat' ? <ConfirmDialog title="Começar novo combate?"
+      message="Os NPCs serão removidos e o cronômetro será zerado. Os jogadores serão mantidos."
+      confirmLabel="Começar novo combate" dismiss={() => setModal(null)}
+      confirm={() => { dispatch({ type: 'newCombat' }); setModal(null) }} />
+      : modal && <Dialog mode={modal} current={ordered[state.turn]} destinations={ordered.slice(state.turn + 1)} dispatch={dispatch} dismiss={() => setModal(null)} />}
   </div>
 }
 

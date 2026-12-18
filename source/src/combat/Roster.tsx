@@ -1,5 +1,6 @@
-import { useRef, useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Dispatch, Group, Participant } from './model'
+import { ConfirmDialog } from './Dialogs'
 import { IconButton } from './IconButton'
 import { useListLimit } from './useListLimit'
 
@@ -85,6 +86,14 @@ export function Roster({ mode, participants, dispatch, onAdd }: {
   mode: AddMode; participants: Participant[]; dispatch: Dispatch; onAdd: (mode: AddMode) => void
 }) {
   const button = useRef<HTMLButtonElement>(null)
+  const focusAdd = useRef(false)
+  const [confirmClear, setConfirmClear] = useState(false)
+  useLayoutEffect(() => {
+    if (!confirmClear && focusAdd.current) {
+      focusAdd.current = false
+      button.current?.focus()
+    }
+  }, [confirmClear])
   const sheet = mode === 'sheet'
   const rosterList = useListLimit<HTMLUListElement>(3)
   const npc = mode === 'npcs'
@@ -100,12 +109,7 @@ export function Roster({ mode, participants, dispatch, onAdd }: {
       <div className="combat-secondary-controls">
         <IconButton ref={button} icon="add" label={title} onClick={() => onAdd(mode)} />
         {npc && <IconButton icon="clear" className="combat-button combat-button--danger"
-          disabled={!entries.length} label="Limpar lista de NPCs" onClick={() => {
-            if (window.confirm('Remover todos os NPCs da lista e da ordem de iniciativa?')) {
-              dispatch({ type: 'clearNpcs' })
-              button.current?.focus()
-            }
-          }} />}
+          disabled={!entries.length} label="Limpar lista de NPCs" onClick={() => setConfirmClear(true)} />}
       </div>
     </div>
     {entries.length === 0 ? <p className="combat-empty">{npc ? 'Nenhum NPC cadastrado.' : 'Nenhum personagem cadastrado.'}</p> :
@@ -118,5 +122,9 @@ export function Roster({ mode, participants, dispatch, onAdd }: {
               <StatField key={stat} person={person} dispatch={dispatch} stat={stat} />)}</div>
           </li>)}
       </ul>}
+    {confirmClear && <ConfirmDialog title="Limpar lista de NPCs?"
+      message="Todos os NPCs serão removidos da lista e da ordem de iniciativa."
+      confirmLabel="Remover NPCs" dismiss={() => setConfirmClear(false)}
+      confirm={() => { focusAdd.current = true; dispatch({ type: 'clearNpcs' }); setConfirmClear(false) }} />}
   </section>
 }
