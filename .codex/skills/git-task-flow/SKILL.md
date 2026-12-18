@@ -13,6 +13,7 @@ Ao retomar uma tarefa, identifique a branch, o último commit e os PRs existente
 2. Faça pull das duas bases, cada uma na sua própria branch. Em `main`, execute `git pull --ff-only origin main`. Em `release`, execute `git pull --ff-only origin release`. Se a branch existir apenas no remoto, crie a local rastreando a correspondente. Se houver divergência ou commits exclusivamente locais em uma base, preserve-os e esclareça o destino deles antes de integrar.
 3. Gere um nome no formato `tipo-palavra-palavra-palavra`. Use `feat` para funcionalidade, `bugfix` para correção e `hotfix` para correção urgente. Resuma a tarefa em exatamente três palavras além do prefixo, em minúsculas, sem acentos e separadas por hífens. Exemplo: `feat-adicionar-ordem-iniciativa`.
 4. Crie a branch com `git switch -c <branch-da-tarefa> main`. O argumento final é essencial porque o último pull pode ter deixado `release` ativa.
+5. Sempre que criar uma branch nova, execute a skill `nomear-chat` (`.codex/skills/nomear-chat/SKILL.md`) para nomear o chat da tarefa conforme as instruções dela.
 
 ## Integrar em release
 
