@@ -20,10 +20,11 @@ Ao retomar uma tarefa, identifique a branch, o último commit e os PRs existente
 1. Conclua e valide a tarefa, registre os commits e publique a branch com `git push -u origin <branch-da-tarefa>`. Guarde o SHA da ponta publicada.
 2. Atualize `release` novamente com pull em fast-forward. Confira que a base local corresponde a `origin/release`, faça o merge da branch da tarefa em `release` e publique com `git push origin release`. Se a proteção da branch exigir PR, abra ou reutilize um PR da tarefa para `release` e aguarde o estado **merged**. Mantenha a branch da tarefa disponível para o PR seguinte.
 3. Verifique a integração remota. Para um merge direto, faça fetch e confirme que `git merge-base --is-ancestor <sha-da-tarefa> origin/release` retorna zero. Para merge por PR, confira o destino, o SHA da tarefa integrado e o registro do merge no provedor, inclusive quando houver squash.
+4. Após a integração em `release`, valide a versão integrada: compile a aplicação e execute os testes disponíveis e outras verificações apropriadas à mudança. Registre os comandos e resultados. Se houver falhas, corrija-as na branch da tarefa, integre a nova versão em `release` e repita a validação. Caso não existam testes automatizados, informe essa limitação e execute as verificações manuais viáveis. Não abra o PR para `main` enquanto a validação da versão integrada estiver pendente ou falhando.
 
 ## Aguardar confirmação e abrir o PR para main
 
-Informe ao usuário a branch, o SHA integrado e o link do PR de release ou commit correspondente. Peça confirmação explícita do merge em `release` e pause aqui. A confirmação deve se referir à versão integrada.
+Informe ao usuário a branch, o SHA integrado, o link do PR de release ou commit correspondente e os resultados da validação. Peça confirmação explícita do merge em `release` e pause aqui. A confirmação deve se referir à versão integrada.
 
 Após a resposta afirmativa, confira se a ponta da branch da tarefa ainda corresponde ao SHA confirmado. Se houver novos commits, integre e confirme a nova versão primeiro. Confira o diff contra `origin/main` e abra ou reutilize o PR com **origem na branch da tarefa** e **destino em main**. Inclua o resumo da mudança, os testes realizados e a referência da integração em `release`. Entregue o link do PR aberto.
 
